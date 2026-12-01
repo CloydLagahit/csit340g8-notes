@@ -45,9 +45,20 @@ function Notes() {
     return () => clearTimeout(id)
   }, [form])
 
+  // CHANGED in Step 16: delete the note on the server first
   const handleDelete = useCallback(
-    (id) => {
-      setNotes(notes.filter((note) => note.id !== id))
+    async (id) => {
+      try {
+        const res = await fetch(API_URL + '/notes/' + id, {
+          method: 'DELETE',
+        })
+        if (!res.ok) {
+          throw new Error('The server answered ' + res.status)
+        }
+        setNotes(notes.filter((note) => note.id !== id))
+      } catch (err) {
+        setError(err.message)
+      }
     },
     [notes]
   )
