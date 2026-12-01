@@ -20,10 +20,15 @@ app.get('/notes', async (req, res) => {
 })
 
 app.post('/notes', async (req, res) => {
-  const { title, body } = req.body
+  const { title = '', body = '' } = req.body ?? {}
+  const cleanTitle = String(title).trim()
+  const cleanBody = String(body).trim()
+  if (cleanTitle === '' || cleanBody === '') {
+    return res.status(400).json({ error: 'Title and body are required' })
+  }
   const { data, error } = await supabase
     .from('notes')
-    .insert({ title, body })
+    .insert({ title: cleanTitle, body: cleanBody })
     .select()
     .single()
   if (error) {
